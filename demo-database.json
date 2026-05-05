@@ -1,0 +1,53 @@
+{
+  "users": {
+    "student_demo_uid": {
+      "fullName": "Arya R Patel",
+      "email": "student@example.com",
+      "role": "student",
+      "course": "BSc Computer Science",
+      "createdAt": 1774510200000
+    },
+    "supervisor_demo_uid": {
+      "fullName": "Dr Morgan Ellis",
+      "email": "supervisor@example.com",
+      "role": "supervisor",
+      "course": "Computer Science Department",
+      "createdAt": 1774510260000
+    }
+  },
+  "submissions": {
+    "sub_demo_001": {
+      "title": "Design and Implementation of a Firebase-Based Realtime Dissertation Management System",
+      "course": "BSc Computer Science",
+      "abstractText": "This sample record demonstrates how dissertation data can be stored and updated in realtime using Firebase.",
+      "status": "Under Review",
+      "studentId": "student_demo_uid",
+      "studentName": "Arya R Patel",
+      "studentEmail": "student@example.com",
+      "fileName": "chapter-4-system-design.docx",
+      "createdAt": 1774510800000,
+      "updatedAt": 1774512600000
+    }
+  },
+  "comments": {
+    "sub_demo_001": {
+      "com_demo_001": {
+        "authorId": "supervisor_demo_uid",
+        "authorName": "Dr Morgan Ellis",
+        "authorRole": "supervisor",
+        "message": "The architecture is strong. Expand the testing and evaluation justification.",
+        "createdAt": 1774512900000
+      }
+    }
+  },
+  "notifications": {
+    "student_demo_uid": {
+      "note_demo_001": {
+        "type": "Status updated",
+        "message": "Dr Morgan Ellis changed your dissertation status to Under Review.",
+        "submissionId": "sub_demo_001",
+        "createdAt": 1774512960000
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Email Verification | Dissertation System</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main class="app-shell">
+    <section class="welcome-panel verification-panel">
+      <article class="welcome-copy">
+        <span class="eyebrow">Account Verification</span>
+        <h1>Email verification for the dissertation system</h1>
+        <p class="lead">
+          This page completes the Firebase email verification step and returns the user to the main dissertation
+          management system.
+        </p>
+      </article>
+
+      <article class="auth-card verification-card">
+        <h2 id="verificationTitle">Checking your verification link</h2>
+        <p class="auth-status status-success" id="verificationMessage">Please wait while we validate the request.</p>
+        <div class="card-actions verification-actions">
+          <a class="primary-button verification-link hidden" id="openAppButton" href="./">Open the application</a>
+          <a class="secondary-button verification-link hidden" id="backHomeButton" href="./">Return to home</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script type="module">
+    import { getApp, getApps, initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { applyActionCode, getAuth } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const titleElement = document.querySelector("#verificationTitle");
+    const messageElement = document.querySelector("#verificationMessage");
+    const openAppButton = document.querySelector("#openAppButton");
+    const backHomeButton = document.querySelector("#backHomeButton");
+
+    function getFirebaseApp() {
+      return getApps().length ? getApp() : initializeApp(firebaseConfig);
+    }
+
+    function getQueryParameter(name) {
+      return new URLSearchParams(window.location.search).get(name);
+    }
+
+    function showSuccess(message) {
+      titleElement.textContent = "Email verified successfully";
+      messageElement.textContent = message;
+      messageElement.className = "auth-status status-success";
+      openAppButton.classList.remove("hidden");
+      backHomeButton.classList.remove("hidden");
+    }
+
+    function showError(message) {
+      titleElement.textContent = "Verification link could not be completed";
+      messageElement.textContent = message;
+      messageElement.className = "auth-status status-error";
+      backHomeButton.classList.remove("hidden");
+    }
+
+    async function handleVerification() {
+      const mode = getQueryParameter("mode");
+      const actionCode = getQueryParameter("oobCode");
+
+      if (mode !== "verifyEmail" || !actionCode) {
+        showError("This verification link is invalid or incomplete. Please request a new verification email.");
+        return;
+      }
+
+      try {
+        const auth = getAuth(getFirebaseApp());
+        await applyActionCode(auth, actionCode);
+        showSuccess("Your email address is now verified. You can return to the app and sign in.");
+      } catch (error) {
+        showError("This verification link is invalid, expired, or has already been used. Please request a new verification email.");
+      }
+    }
+
+    handleVerification();
+  </script>
+</body>
+</html>

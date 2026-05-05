@@ -1,0 +1,11 @@
+Copyright (c) 2026 Arya R Patel
+All rights reserved.
+
+This repository and its contents are the intellectual property of Arya R Patel.
+
+No permission is granted to use, copy, modify, merge, publish, distribute,
+sublicense, sell, host, deploy, or create derivative works from this software,
+in whole or in part, without prior written permission from the copyright owner.
+
+This repository is provided for portfolio, academic review, and code-viewing
+purposes only unless separate written permission has been granted.

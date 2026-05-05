@@ -1,0 +1,24 @@
+{
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      ".firebaserc",
+      "firebase.json",
+      "database.rules.json",
+      "storage.rules",
+      "**/.*",
+      "**/node_modules/**",
+      "README.md",
+      "demo-database.json",
+      "run-local-server.ps1",
+      "START_DEMO_APP.bat",
+      "deploy-to-firebase-hosting.ps1"
+    ]
+  }
+}

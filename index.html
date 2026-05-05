@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Realtime Dissertation Management System</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main class="app-shell">
+    <section class="welcome-panel" id="welcomePanel">
+      <div class="welcome-copy">
+        <span class="eyebrow">Firebase-Based Final Year Project</span>
+        <h1>Realtime Dissertation Management System</h1>
+        <p class="lead">
+          A dissertation workflow platform that helps students submit drafts, receive feedback, and track review
+          decisions in one place using Firebase Authentication, Realtime Database, and Cloud Storage.
+        </p>
+
+        <div class="welcome-grid">
+          <article class="info-card">
+            <strong>Realtime updates</strong>
+            <p>New submissions, comments, and review decisions appear immediately across connected dashboards.</p>
+          </article>
+          <article class="info-card">
+            <strong>Clear academic workflow</strong>
+            <p>Students submit drafts while supervisors review progress, leave comments, and update decisions.</p>
+          </article>
+          <article class="info-card">
+            <strong>Ready for deployment</strong>
+            <p>The system includes Firebase rules, hosting setup, local preview mode, and a guided publish path.</p>
+          </article>
+        </div>
+
+        <div class="demo-box">
+          <strong>Quick preview mode</strong>
+          <p>If `firebase-config.js` still contains placeholders, the app runs in demo mode with local sample accounts.</p>
+          <p><code>student@example.com</code> / <code>Student123!</code></p>
+          <p><code>supervisor@example.com</code> / <code>Supervisor123!</code></p>
+          <button class="secondary-button" id="resetDemoButton" type="button">Reset demo accounts</button>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="tab-button active" data-tab="login">Sign In</button>
+          <button class="tab-button" data-tab="register">Register</button>
+        </div>
+
+        <form class="auth-form active" id="loginForm">
+          <h2>Welcome back</h2>
+          <label>
+            <span>Email</span>
+            <input type="email" name="email" required placeholder="student@example.com">
+          </label>
+          <label>
+            <span>Password</span>
+            <input type="password" name="password" required placeholder="Enter your password">
+          </label>
+          <button class="primary-button" type="submit">Sign In</button>
+        </form>
+
+        <form class="auth-form" id="registerForm">
+          <h2>Create an account</h2>
+          <label>
+            <span>Full name</span>
+            <input type="text" name="fullName" required placeholder="Arya R Patel">
+          </label>
+          <label>
+            <span>Email</span>
+            <input type="email" name="email" required placeholder="you@example.com">
+          </label>
+          <label>
+            <span>Password</span>
+            <input type="password" name="password" required minlength="8" placeholder="Minimum 8 characters">
+          </label>
+          <label>
+            <span>Role</span>
+            <select name="role">
+              <option value="student">Student</option>
+              <option value="supervisor">Supervisor</option>
+            </select>
+          </label>
+          <label>
+            <span>Course</span>
+            <input type="text" name="course" placeholder="BSc Computer Science">
+          </label>
+          <button class="primary-button" type="submit">Create Account</button>
+          <p class="form-note">For production use, supervisor roles should be assigned by an administrator.</p>
+        </form>
+
+        <p class="auth-status" id="authStatus">Waiting for sign in...</p>
+      </div>
+    </section>
+
+    <section class="dashboard hidden" id="dashboard">
+      <header class="dashboard-header">
+        <div>
+          <span class="eyebrow" id="modeBadge">Mode</span>
+          <h2>Project Dashboard</h2>
+          <p class="dashboard-subtitle" id="welcomeMessage">Signed in user</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="user-pill">
+            <span class="role-dot"></span>
+            <div>
+              <strong id="userName">User Name</strong>
+              <small id="userMeta">role</small>
+            </div>
+          </div>
+          <button class="secondary-button" id="signOutButton" type="button">Sign Out</button>
+        </div>
+      </header>
+
+      <section class="stats-grid" id="statsGrid">
+        <article class="stat-card">
+          <span>Total submissions</span>
+          <strong id="totalSubmissionsStat">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Pending review</span>
+          <strong id="pendingReviewStat">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Approved</span>
+          <strong id="approvedStat">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Revision required</span>
+          <strong id="revisionStat">0</strong>
+        </article>
+      </section>
+
+      <section class="main-grid">
+        <div class="column-large">
+          <article class="panel hidden" id="studentComposer">
+            <div class="panel-heading">
+              <div>
+                <h3>Create a new submission</h3>
+                <p>Upload dissertation work and send it to your supervisor for review. New student submissions are created with an initial status of <strong>Pending</strong>.</p>
+              </div>
+            </div>
+
+            <form class="submission-form" id="submissionForm">
+              <label>
+                <span>Project title</span>
+                <input type="text" name="title" required placeholder="Design and Implementation of a Realtime Dissertation Management System">
+              </label>
+
+              <label>
+                <span>Course</span>
+                <input type="text" name="course" placeholder="BSc Computer Science">
+              </label>
+
+              <label class="wide">
+                <span>Abstract / summary</span>
+                <textarea name="abstractText" rows="4" required placeholder="Summarise the dissertation focus, system design, and purpose."></textarea>
+              </label>
+
+              <div class="submission-status-note">
+                <span class="status-label">Initial review status</span>
+                <span class="status-pill pending">Pending</span>
+                <p>Your supervisor can later change this to Under Review, Approved, or Revision Required.</p>
+              </div>
+
+              <label>
+                <span>Optional file</span>
+                <input type="file" name="dissertationFile" accept=".pdf,.doc,.docx,.odt">
+                <small>Accepted formats: PDF, DOC, DOCX, ODT. Suggested maximum size: 20 MB.</small>
+              </label>
+
+              <button class="primary-button" type="submit">Save submission</button>
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Live submission board</h3>
+                <p>The board below updates when submissions, comments, or statuses change.</p>
+              </div>
+              <div class="legend">
+                <span class="legend-chip pending">Pending</span>
+                <span class="legend-chip review">Under Review</span>
+                <span class="legend-chip approved">Approved</span>
+                <span class="legend-chip revision">Revision Required</span>
+              </div>
+            </div>
+
+            <div class="submission-list" id="submissionList"></div>
+          </article>
+        </div>
+
+        <div class="column-side">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Realtime notifications</h3>
+                <p>Important events are collected here for quick review.</p>
+              </div>
+            </div>
+            <div class="notification-list" id="notificationList"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>System guidance</h3>
+                <p>Typical workflow for a dissertation submission cycle.</p>
+              </div>
+            </div>
+            <ol class="guidance-list">
+              <li>The student uploads a draft with a title, course, summary, and optional document.</li>
+              <li>The submission enters the system with an initial status of Pending.</li>
+              <li>The supervisor reviews the record, changes the decision, and adds feedback comments.</li>
+              <li>The student sees the updated status and notifications without needing to refresh the page.</li>
+            </ol>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <template id="submissionTemplate">
+    <article class="submission-card">
+      <div class="submission-card-header">
+        <div>
+          <span class="status-pill"></span>
+          <h3 class="submission-title"></h3>
+          <p class="submission-meta"></p>
+        </div>
+        <div class="submission-time"></div>
+      </div>
+
+      <p class="submission-abstract"></p>
+
+      <div class="submission-file-row"></div>
+
+      <div class="comments-block">
+        <h4>Comments</h4>
+        <div class="comment-list"></div>
+      </div>
+
+      <div class="supervisor-controls hidden">
+        <label>
+          <span>Update status</span>
+          <select class="status-select">
+            <option value="Pending">Pending</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Approved">Approved</option>
+            <option value="Revision Required">Revision Required</option>
+          </select>
+        </label>
+        <label>
+          <span>Add feedback</span>
+          <textarea class="comment-input" rows="3" placeholder="Write feedback for the student."></textarea>
+        </label>
+        <div class="card-actions">
+          <button class="secondary-button status-button" type="button">Save status</button>
+          <button class="primary-button comment-button" type="button">Post comment</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

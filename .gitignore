@@ -1,0 +1,6 @@
+.firebase/
+.firebaserc
+firebase-debug.log
+firebase-debug.*.log
+firebase-config.local.js
+node_modules/

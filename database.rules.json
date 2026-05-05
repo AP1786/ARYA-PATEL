@@ -1,0 +1,126 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'supervisor')",
+        ".write": "auth != null && auth.uid === $uid && (!data.exists() || newData.child('role').val() === data.child('role').val())",
+        "fullName": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().matches(/.+@.+\\..+/)"
+        },
+        "role": {
+          ".validate": "newData.isString() && (newData.val() === 'student' || newData.val() === 'supervisor')"
+        },
+        "course": {
+          ".validate": "newData.val() === null || newData.isString()"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "submissions": {
+      ".indexOn": ["studentId", "status", "updatedAt"],
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'supervisor' || (query.orderByChild === 'studentId' && query.equalTo === auth.uid))",
+      "$submissionId": {
+        ".read": "auth != null && (data.child('studentId').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'supervisor')",
+        ".write": "auth != null && ((!data.exists() && newData.child('studentId').val() === auth.uid && newData.child('status').val() === 'Pending') || (data.exists() && root.child('users').child(auth.uid).child('role').val() === 'supervisor'))",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+        "course": {
+          ".validate": "newData.val() === null || newData.isString()"
+        },
+        "abstractText": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 5000"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'Pending' || newData.val() === 'Under Review' || newData.val() === 'Approved' || newData.val() === 'Revision Required')"
+        },
+        "studentId": {
+          ".validate": "newData.isString()"
+        },
+        "studentName": {
+          ".validate": "newData.isString()"
+        },
+        "studentEmail": {
+          ".validate": "newData.isString()"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "fileName": {
+          ".validate": "newData.val() === null || newData.isString()"
+        },
+        "filePath": {
+          ".validate": "newData.val() === null || newData.isString()"
+        },
+        "fileUrl": {
+          ".validate": "newData.val() === null || newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "comments": {
+      "$submissionId": {
+        ".read": "auth != null && (root.child('submissions').child($submissionId).child('studentId').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'supervisor')",
+        "$commentId": {
+          ".write": "auth != null && (root.child('submissions').child($submissionId).child('studentId').val() === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'supervisor')",
+          "authorId": {
+            ".validate": "newData.isString() && newData.val() === auth.uid"
+          },
+          "authorName": {
+            ".validate": "newData.isString()"
+          },
+          "authorRole": {
+            ".validate": "newData.isString() && (newData.val() === 'student' || newData.val() === 'supervisor')"
+          },
+          "message": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 3000"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$notificationId": {
+          ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'supervisor')",
+          "type": {
+            ".validate": "newData.isString()"
+          },
+          "message": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+          },
+          "submissionId": {
+            ".validate": "newData.val() === null || newData.isString()"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}
